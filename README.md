@@ -1,5 +1,10 @@
 # TUI Mobility Hub — Trip Planner
 
+<img width="1320" height="2868" alt="Simulator Screenshot - iPhone 17 Pro Max - 2026-12-09 at 11 49 45" src="https://github.com/user-attachments/assets/3bbe6244-bcaa-44e3-9de8-935a97e65f04" />
+<img width="1320" height="2868" alt="Simulator Screenshot - iPhone 17 Pro Max - 2026-12-09 at 11 49 19" src="https://github.com/user-attachments/assets/005f61bd-30ea-4c8c-aead-a18315cb82ec" />
+<img width="1320" height="2868" alt="Simulator Screenshot - iPhone 17 Pro Max - 2026-12-09 at 11 48 43" src="https://github.com/user-attachments/assets/9514bf9c-07c0-4040-a00f-1be7dd32e2f9" />
+
+
 A Flutter mobility and trip-planning application built using **Feature-First Clean Architecture**, **Provider** state management, **GetIt** dependency injection, and **Dio** for REST API communication, with runtime environment configuration through `--dart-define`.
 
 ## Features
