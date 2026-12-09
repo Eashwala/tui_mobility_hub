@@ -1,14 +1,12 @@
-import 'package:trip_planner_app/core/usecase/usecase.dart';
-
 import '../entities/city.dart';
 import '../repositories/destinations_repository.dart';
 
-class GetCities implements UseCase<List<City>, NoParams> {
+class GetCities {
   final DestinationsRepository repository;
-  const GetCities(this.repository);
 
-  @override
-  Future<Result<List<City>>> call([NoParams params = const NoParams()]) {
-    return repository.getCities();
+  GetCities(this.repository);
+
+  Future<List<City>> call() async {
+    return await repository.getCities();
   }
 }

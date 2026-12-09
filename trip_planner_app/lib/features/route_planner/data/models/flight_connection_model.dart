@@ -3,56 +3,85 @@ import '../../domain/entities/coordinates.dart';
 import '../../domain/entities/flight_connection.dart';
 
 class FlightConnectionModel {
-  final String departureCity;
-  final String destinationCity;
+  final String from;
+  final String to;
   final double price;
-  final double departureLatitude;
-  final double departureLongitude;
-  final double destinationLatitude;
-  final double destinationLongitude;
+  final double fromLat;
+  final double fromLong;
+  final double toLat;
+  final double toLong;
 
   const FlightConnectionModel({
-    required this.departureCity,
-    required this.destinationCity,
+    required this.from,
+    required this.to,
     required this.price,
-    required this.departureLatitude,
-    required this.departureLongitude,
-    required this.destinationLatitude,
-    required this.destinationLongitude,
+    required this.fromLat,
+    required this.fromLong,
+    required this.toLat,
+    required this.toLong,
   });
 
   factory FlightConnectionModel.fromJson(Map<String, dynamic> json) {
     try {
-      final departureCity = json['departureCity'];
-      final destinationCity = json['destinationCity'];
+      final from = json['from'] ?? json['departureCity'];
+      final to = json['to'] ?? json['destinationCity'];
       final price = json['price'];
-      final departureLatitude = json['departureLatitude'];
-      final departureLongitude = json['departureLongitude'];
-      final destinationLatitude = json['destinationLatitude'];
-      final destinationLongitude = json['destinationLongitude'];
 
-      if (departureCity is! String ||
-          departureCity.isEmpty ||
-          destinationCity is! String ||
-          destinationCity.isEmpty ||
-          price is! num ||
-          departureLatitude is! num ||
-          departureLongitude is! num ||
-          destinationLatitude is! num ||
-          destinationLongitude is! num) {
+      if (from is! String ||
+          from.isEmpty ||
+          to is! String ||
+          to.isEmpty ||
+          price is! num) {
         throw ParsingException(
-          'Invalid or missing fields in connection: $json',
+          'Missing or invalid from/to/price in connection: $json',
         );
       }
 
+      final coordinates = json['coordinates'];
+      final double fLat;
+      final double fLong;
+      final double tLat;
+      final double tLong;
+
+      if (coordinates is Map<String, dynamic>) {
+        final fromCoords = coordinates['from'];
+        final toCoords = coordinates['to'];
+
+        if (fromCoords is! Map<String, dynamic> ||
+            toCoords is! Map<String, dynamic>) {
+          throw ParsingException(
+            'Invalid nested coordinates in connection: $json',
+          );
+        }
+
+        fLat = _readNumber(fromCoords, ['lat', 'latitude'], json);
+        fLong = _readNumber(fromCoords, ['long', 'lng', 'longitude'], json);
+        tLat = _readNumber(toCoords, ['lat', 'latitude'], json);
+        tLong = _readNumber(toCoords, ['long', 'lng', 'longitude'], json);
+      } else {
+        // Fallback for flat coordinate datasets during evaluation
+        fLat = _readNumber(json, ['departureLatitude', 'fromLat'], json);
+        fLong = _readNumber(json, [
+          'departureLongitude',
+          'fromLong',
+          'fromLng',
+        ], json);
+        tLat = _readNumber(json, ['destinationLatitude', 'toLat'], json);
+        tLong = _readNumber(json, [
+          'destinationLongitude',
+          'toLong',
+          'toLng',
+        ], json);
+      }
+
       return FlightConnectionModel(
-        departureCity: departureCity,
-        destinationCity: destinationCity,
+        from: from,
+        to: to,
         price: price.toDouble(),
-        departureLatitude: departureLatitude.toDouble(),
-        departureLongitude: departureLongitude.toDouble(),
-        destinationLatitude: destinationLatitude.toDouble(),
-        destinationLongitude: destinationLongitude.toDouble(),
+        fromLat: fLat,
+        fromLong: fLong,
+        toLat: tLat,
+        toLong: tLong,
       );
     } catch (e) {
       if (e is ParsingException) rethrow;
@@ -60,27 +89,33 @@ class FlightConnectionModel {
     }
   }
 
+  static double _readNumber(
+    Map<String, dynamic> source,
+    List<String> keys,
+    Map<String, dynamic> rootPayload,
+  ) {
+    for (final key in keys) {
+      final value = source[key];
+      if (value is num) return value.toDouble();
+    }
+    throw ParsingException('Missing coordinate key $keys in: $rootPayload');
+  }
+
   Map<String, dynamic> toJson() => {
-    'departureCity': departureCity,
-    'destinationCity': destinationCity,
+    'from': from,
+    'to': to,
     'price': price,
-    'departureLatitude': departureLatitude,
-    'departureLongitude': departureLongitude,
-    'destinationLatitude': destinationLatitude,
-    'destinationLongitude': destinationLongitude,
+    'coordinates': {
+      'from': {'lat': fromLat, 'long': fromLong},
+      'to': {'lat': toLat, 'long': toLong},
+    },
   };
 
   FlightConnection toEntity() => FlightConnection(
-    from: departureCity,
-    to: destinationCity,
+    from: from,
+    to: to,
     price: price,
-    fromCoordinates: Coordinates(
-      latitude: departureLatitude,
-      longitude: departureLongitude,
-    ),
-    toCoordinates: Coordinates(
-      latitude: destinationLatitude,
-      longitude: destinationLongitude,
-    ),
+    fromCoordinates: Coordinates(latitude: fromLat, longitude: fromLong),
+    toCoordinates: Coordinates(latitude: toLat, longitude: toLong),
   );
 }

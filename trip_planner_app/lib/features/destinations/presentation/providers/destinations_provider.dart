@@ -1,33 +1,42 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:trip_planner_app/features/destinations/domain/usecases/get_cities.dart';
+
 import '../../domain/entities/city.dart';
-import '../../domain/usecases/get_cities.dart';
 
 class DestinationsProvider extends ChangeNotifier {
-  final GetCities _getCities;
-  DestinationsProvider({required GetCities getCities}) : _getCities = getCities;
+  final GetCities getCities;
+
+  DestinationsProvider({required this.getCities});
+
+  List<City> _destinations = [];
 
   bool _isLoading = false;
-  bool get isLoading => _isLoading;
 
   String? _errorMessage;
+
+  List<City> get destinations => _destinations;
+
+  bool get isLoading => _isLoading;
+
   String? get errorMessage => _errorMessage;
 
-  List<City> _cities = [];
-  List<City> get cities => _cities;
-
-  Future<void> loadCities() async {
+  Future<void> loadDestinations() async {
     _isLoading = true;
     _errorMessage = null;
+
     notifyListeners();
 
-    final result = await _getCities();
-    if (result.failure != null) {
-      _errorMessage = result.failure!.message;
-    } else {
-      _cities = result.data ?? const [];
+    try {
+      _destinations = await getCities();
+    } catch (e) {
+      _errorMessage = e.toString();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
+  }
 
-    _isLoading = false;
-    notifyListeners();
+  Future<void> retry() async {
+    await loadDestinations();
   }
 }

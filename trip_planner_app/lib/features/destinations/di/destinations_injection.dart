@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
+import 'package:trip_planner_app/core/api_client/dio_client.dart';
 import 'package:trip_planner_app/core/config/app_config.dart';
 
 import '../data/datasources/destinations_remote_datasource.dart';
@@ -26,9 +27,6 @@ void initDestinationsFeature(GetIt sl) {
 
   // Data Sources
   sl.registerLazySingleton<DestinationsRemoteDataSource>(
-    () => DestinationsRemoteDataSourceImpl(
-      client: sl<http.Client>(),
-      baseUrl: AppConfig.apiBaseUrl,
-    ),
+    () => DestinationsRemoteDataSourceImpl(client: sl<DioClient>()),
   );
 }

@@ -1,36 +1,27 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import 'package:trip_planner_app/core/error/exceptions.dart';
-import '../models/city_model.dart';
+import 'package:trip_planner_app/core/api_client/dio_client.dart';
+import 'package:trip_planner_app/features/destinations/data/models/city_model.dart';
 
 abstract interface class DestinationsRemoteDataSource {
   Future<List<CityModel>> fetchCities();
 }
 
 class DestinationsRemoteDataSourceImpl implements DestinationsRemoteDataSource {
-  final http.Client client;
-  final String baseUrl;
+  final DioClient client;
 
-  const DestinationsRemoteDataSourceImpl({
-    required this.client,
-    required this.baseUrl,
-  });
+  const DestinationsRemoteDataSourceImpl({required this.client});
 
   @override
   Future<List<CityModel>> fetchCities() async {
-    final response = await client.get(Uri.parse('$baseUrl/cities'));
-    if (response.statusCode != 200) {
-      throw ServerException(
-        message: 'Failed to load cities',
-        statusCode: response.statusCode,
-      );
-    }
-    final decoded = jsonDecode(response.body);
-    final List<dynamic> list = decoded is List
-        ? decoded
-        : (decoded['cities'] as List);
-    return list
-        .map((e) => CityModel.fromJson(e as Map<String, dynamic>, baseUrl))
-        .toList();
+    final response = await client.dio.get('/cities');
+
+    final List<dynamic> data = response.data['cities'] as List<dynamic>;
+
+    return data.map((json) {
+      final city = CityModel.fromJson(json as Map<String, dynamic>, client);
+
+      final imageUrl = client.resolveImageUrl(city.imageUrl);
+
+      return CityModel(name: city.name, imageUrl: imageUrl);
+    }).toList();
   }
 }

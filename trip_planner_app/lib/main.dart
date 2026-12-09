@@ -20,11 +20,11 @@ class TuiMobilityApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider<DestinationsProvider>(
-          create: (_) => sl<DestinationsProvider>()..loadCities(),
-        ),
         ChangeNotifierProvider<RoutePlannerProvider>(
           create: (_) => sl<RoutePlannerProvider>()..loadConnections(),
+        ),
+        ChangeNotifierProvider<DestinationsProvider>(
+          create: (_) => sl<DestinationsProvider>()..loadDestinations(),
         ),
       ],
       child: MaterialApp(

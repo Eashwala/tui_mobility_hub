@@ -38,7 +38,7 @@ class TripPlannerScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 FilledButton.icon(
                   onPressed: () {
-                    destinations.loadCities();
+                    destinations.getCities();
                     planner.loadConnections();
                   },
                   icon: const Icon(Icons.refresh),
@@ -52,7 +52,7 @@ class TripPlannerScreen extends StatelessWidget {
     }
 
     final allCities = <String>{
-      ...destinations.cities.map((c) => c.name),
+      ...destinations.destinations.map((c) => c.name),
       ...planner.availableCityNames,
     }.toList()..sort();
 
@@ -76,11 +76,11 @@ class TripPlannerScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('TUI Mobility Hub')),
       body: RefreshIndicator(
         onRefresh: () =>
-            Future.wait([destinations.loadCities(), planner.loadConnections()]),
+            Future.wait([destinations.getCities(), planner.loadConnections()]),
         child: ListView(
           children: [
             DestinationCarousel(
-              cities: destinations.cities,
+              cities: destinations.destinations,
               selectedDestination: planner.destinationCity,
               onCitySelected: planner.setDestination,
             ),
